@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz: Educación universal (La Aventura del Saber)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .q-counter {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+      font-weight: 600;
+    }
+
+    .actions {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover { background: var(--primary-hover); }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .score-box {
+      text-align: center;
+      padding: 1.25rem;
+      background: #eff6ff;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .score-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.35rem;
+    }
+
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.err { background: var(--err-bg); color: var(--err-text); }
+
+    .privacy-note {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Educación universal</h1>
+    <p class="subtitle">Cuestionario de comprensión sobre la entrevista a Lucas Gortázar y Juan Manuel Moreno en <em>La Aventura del Saber</em>.</p>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section id="quizArea"></section>
+
+    <p class="privacy-note">Este cuestionario es anónimo y no recoge ni almacena ningún dato personal.</p>
+  </main>
+
+  <script>
+    // Edita libremente estas preguntas para ajustarlas al detalle exacto del vídeo
+    const QUESTIONS = [
+      {
+        question: "¿Cuál es la paradoja central que da subtítulo al libro 'Educación universal'?",
+        options: [
+          "Que el proyecto más exitoso de la historia genera hoy malestar y nuevas desigualdades.",
+          "Que la educación pública ha desaparecido en la mayoría de países desarrollados.",
+          "Que el alumnado actual pasa menos años escolarizado que en el siglo XX."
+        ],
+        correct: 0,
+        explanation: "Los autores sostienen que, pese a ser el proyecto ilustrado más exitoso de la historia, hoy atraviesa una crisis de reputación y genera nuevas brechas."
+      },
+      {
+        question: "¿Qué postura defienden los autores sobre el debate habitual de que 'el nivel de los estudiantes está bajando'?",
+        options: [
+          "Que es un hecho incuestionable desde hace treinta años.",
+          "Que es un debate simplista o falso que oculta los verdaderos problemas del sistema.",
+          "Que se debe únicamente al uso de libros de texto digitales."
+        ],
+        correct: 1,
+        explanation: "Señalan que la calidad media no se está desplomando, sino que el debate sobre la supuesta bajada de nivel desvía la atención de los retos reales de equidad y ambición."
+      },
+      {
+        question: "Además de la función estrictamente pedagógica, ¿qué otro papel esencial destacan que cumple la escuela?",
+        options: [
+          "Sustituir por completo la labor educativa de las familias.",
+          "Servir como espacio de socialización y desarrollo personal.",
+          "Clasificar al alumnado desde primaria según su futura profesión."
+        ],
+        correct: 1,
+        explanation: "Subrayan que la escuela no solo transmite contenidos: es un espacio clave de socialización y cohesión."
+      },
+      {
+        question: "¿Qué contradicción observan entre la crítica social a la educación y el comportamiento de las familias?",
+        options: [
+          "Que las familias critican el sistema pero invierten cada vez más dinero en educación complementaria.",
+          "Que las familias ya no valoran los títulos universitarios.",
+          "Que las familias prefieren reducir el calendario escolar."
+        ],
+        correct: 0,
+        explanation: "Aunque existe una fuerte crisis de reputación hacia la escuela, las familias destinan grandes recursos a clases particulares y actividades complementarias."
+      },
+      {
+        question: "¿Por qué insisten los autores en fortalecer el sistema educativo público frente a la educación complementaria privada?",
+        options: [
+          "Para eliminar las vacaciones escolares.",
+          "Para garantizar la equidad y evitar que el éxito dependa de la capacidad económica familiar.",
+          "Para reducir el número de docentes en los centros."
+        ],
+        correct: 1,
+        explanation: "Cuando el sistema público no cubre bien todas las necesidades, recurrir a la educación complementaria amplía las desigualdades."
+      },
+      {
+        question: "¿Qué papel atribuyen al profesorado y a su evaluación dentro de la mejora educativa?",
+        options: [
+          "Consideran que la formación docente apenas influye en el aprendizaje.",
+          "Proponen sustituir al profesorado por plataformas automatizadas.",
+          "Destacan la calidad docente y la evaluación como claves para apoyar e incentivar a los mejor preparados."
+        ],
+        correct: 2,
+        explanation: "La calidad docente y el desarrollo profesional son uno de los ejes centrales que señalan para transformar el sistema."
+      }
+    ];
+
+    let current = 0;
+    const answers = new Array(QUESTIONS.length).fill(null);
+
+    const quizArea = document.getElementById("quizArea");
+    const progressBar = document.getElementById("progressBar");
+
+    function renderQuestion() {
+      const q = QUESTIONS[current];
+      const pct = (current / QUESTIONS.length) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      quizArea.innerHTML = `
+        <div class="q-counter">Pregunta ${current + 1} de ${QUESTIONS.length}</div>
+        <p class="q-text">${q.question}</p>
+        <div class="options">
+          ${q.options.map((opt, idx) => `
+            <button class="option-btn ${answers[current] === idx ? "selected" : ""}" data-idx="${idx}">
+              ${opt}
+            </button>
+          `).join("")}
+        </div>
+        <div class="actions">
+          <button class="primary-btn" id="nextBtn" ${answers[current] === null ? "disabled" : ""}>
+            ${current === QUESTIONS.length - 1 ? "Ver resultados" : "Siguiente"}
+          </button>
+        </div>
+      `;
+
+      quizArea.querySelectorAll(".option-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          answers[current] = Number(btn.dataset.idx);
+          renderQuestion();
+        });
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        if (current < QUESTIONS.length - 1) {
+          current++;
+          renderQuestion();
+        } else {
+          renderResults();
+        }
+      });
+    }
+
+    function renderResults() {
+      progressBar.style.width = "100%";
+      const hits = QUESTIONS.reduce((acc, q, i) => acc + (answers[i] === q.correct ? 1 : 0), 0);
+      const pct = Math.round((hits / QUESTIONS.length) * 100);
+
+      quizArea.innerHTML = `
+        <div class="score-box">
+          <p class="score-number">${hits} / ${QUESTIONS.length}</p>
+          <p style="margin: 0.25rem 0 0; color: var(--muted);">Has acertado el <strong>${pct}%</strong> de las preguntas.</p>
+        </div>
+
+        ${QUESTIONS.map((q, i) => {
+          const isOk = answers[i] === q.correct;
+          return `
+            <div class="review-item">
+              <span class="badge ${isOk ? "ok" : "err"}">${isOk ? "Correcta" : "Incorrecta"}</span>
+              <div style="font-weight: 600; margin-bottom: 0.25rem;">${i + 1}. ${q.question}</div>
+              <div><strong>Tu respuesta:</strong> ${q.options[answers[i]]}</div>
+              ${!isOk ? `<div><strong>Respuesta correcta:</strong> ${q.options[q.correct]}</div>` : ""}
+              <div style="color: var(--muted); margin-top: 0.3rem;">${q.explanation}</div>
+            </div>
+          `;
+        }).join("")}
+
+        <div class="actions" style="justify-content: center;">
+          <button class="primary-btn" id="retryBtn">Repetir cuestionario</button>
+        </div>
+      `;
+
+      document.getElementById("retryBtn").addEventListener("click", () => {
+        current = 0;
+        answers.fill(null);
+        renderQuestion();
+      });
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
